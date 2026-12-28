@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bg">
 <head>
@@ -8,7 +9,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:#f5f1e8;font-family:Arial,sans-serif}
 :root{--gold:#c9a45c;--light:#e8d39e}
-header{padding:18px;text-align:center;border-bottom:1px solid #554522;background:#090909}
+header{padding:18px;text-align:center;border-bottom:1px solid #554522}
 .logo{font-size:25px;font-weight:900;letter-spacing:3px;color:var(--gold)}
 .logo span{color:white}
 nav{display:flex;justify-content:center;gap:18px;margin-top:15px;flex-wrap:wrap}
@@ -17,7 +18,7 @@ nav a{font-size:12px}
 .hero{text-align:center;padding:85px 15px;background:radial-gradient(ellipse,#3a2c17,#090909 75%)}
 .hero h1{font-size:clamp(35px,8vw,65px);letter-spacing:4px}
 .hero p{color:#bbb;line-height:1.8}
-.btn{background:linear-gradient(135deg,#e7ce8c,#b18a45);color:#090909;border:0;padding:15px 24px;font-weight:bold;cursor:pointer;display:inline-block}
+.btn{background:linear-gradient(135deg,#e7ce8c,#b18a45);color:#090909;border:0;padding:15px 24px;font-weight:bold;cursor:pointer}
 section{max-width:950px;margin:auto;padding:60px 16px}
 h2{text-align:center;color:var(--light);letter-spacing:3px}
 .services{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -50,9 +51,10 @@ input,select{width:100%;padding:14px;background:#090909;color:white;border:1px s
 .actions button{flex:1}
 .secondary{background:none;color:var(--light);border:1px solid #554522;padding:14px}
 .notice{text-align:center;color:#999;font-size:12px;line-height:1.6;margin-top:18px}
-.hidden{display:none}
+.hidden{display:none!important}
 .contact{text-align:center;line-height:2}
 footer{text-align:center;padding:25px;color:#888;border-top:1px solid #554522}
+button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:500px){
 .day{height:44px;font-size:12px}
 .week,.calendar{gap:3px}
@@ -95,48 +97,42 @@ footer{text-align:center;padding:25px;color:#888;border-top:1px solid #554522}
 <div class="booking">
 
 <div id="p1">
-<p class="notice">Избери дата, след което ще видиш всички часове.</p>
-
+<p class="notice">Избери дата, след което ще видиш свободните часове.</p>
 <div class="monthbar">
-<button id="prev">‹</button>
+<button id="prev" type="button">‹</button>
 <strong id="month"></strong>
-<button id="next">›</button>
+<button id="next" type="button">›</button>
 </div>
-
 <div class="week">
 <div>ПН</div><div>ВТ</div><div>СР</div>
 <div>ЧТ</div><div>ПТ</div><div>СБ</div><div>НД</div>
 </div>
-
 <div class="calendar" id="calendar"></div>
-
 <div class="legend">
 <span><i class="key green"></i>Свободен</span>
 <span><i class="key red"></i>Зает</span>
 <span><i class="key gold"></i>Избран</span>
 </div>
-
 <div class="selected-date">
 <h3 id="dateTitle">ИЗБЕРИ ДАТА</h3>
 <div class="times" id="times"></div>
 </div>
-
 <div class="actions">
 <button class="btn" id="continue" disabled>ПРОДЪЛЖИ</button>
 </div>
-
 <p class="notice">Понеделник–събота: 10:00–18:30<br>
 Почивка: 14:00–15:00<br>Неделя: почивен ден</p>
+<p class="notice" id="availability">Зареждане на календара...</p>
 </div>
 
 <div id="p2" class="hidden">
 <div class="field">
 <label>ИМЕ И ФАМИЛИЯ</label>
-<input id="name" placeholder="Твоето име">
+<input id="name" maxlength="100" placeholder="Твоето име">
 </div>
 <div class="field">
 <label>ТЕЛЕФОН</label>
-<input id="phone" type="tel" placeholder="08XXXXXXXX">
+<input id="phone" type="tel" maxlength="30" placeholder="08XXXXXXXX">
 </div>
 <div class="field">
 <label>УСЛУГА</label>
@@ -151,13 +147,13 @@ footer{text-align:center;padding:25px;color:#888;border-top:1px solid #554522}
 <p id="summary" class="notice"></p>
 <div class="actions">
 <button class="secondary" id="back">НАЗАД</button>
-<button class="btn" id="send">ИЗПРАТИ ЗАЯВКА</button>
+<button class="btn" id="send">ЗАПАЗИ ЧАС</button>
 </div>
 </div>
 
 <div id="p3" class="hidden">
-<h3 style="text-align:center;color:#e8d39e">ЗАЯВКАТА Е ИЗПРАТЕНА</h3>
-<p class="notice">Ще получиш потвърждение след личен отговор.</p>
+<h3 style="text-align:center;color:#e8d39e">ЗАЯВКАТА Е ПОЛУЧЕНА!</h3>
+<p class="notice">Твоята заявка е записана. Очаквай потвърждение от NEW STYLE E&D.</p>
 </div>
 
 </div>
@@ -173,53 +169,78 @@ footer{text-align:center;padding:25px;color:#888;border-top:1px solid #554522}
 </div>
 </section>
 
-<footer>© 2026 NEW STYLE E&D</footer>
+<footer>© 2027 NEW STYLE E&D</footer>
 
 <script>
-const months=['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември'];
+const SUPABASE_URL='https://svuxcjypfaalqctguewu.supabase.co';
+const SUPABASE_KEY='sb_publishable_cHd9147XRGc27eTy_anORQ_2vtdzctb';
 
+const months=['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември'];
 const slots=['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00'];
 
-let current=new Date();
-current.setDate(1);
+let current=new Date(2027,0,1);
 let selectedDate=null;
 let selectedTime=null;
+let busySlots=[];
+let loading=false;
 
 const el=id=>document.getElementById(id);
-const dateKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const pad=n=>String(n).padStart(2,'0');
+const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayKey=()=>{
+ const d=new Date();
+ return dateKey(d);
+};
+const api=(path)=>SUPABASE_URL+'/rest/v1/'+path;
+
+async function loadBusy(){
+ if(!selectedDate)return;
+ const key=dateKey(selectedDate);
+ el('availability').textContent='Проверяваме свободните часове...';
+ try{
+  const url=api('bookings?select=booking_date,booking_time,status&booking_date=eq.'+key+'&status=in.(pending,confirmed)');
+  const response=await fetch(url,{
+   headers:{
+    apikey:SUPABASE_KEY,
+    Authorization:'Bearer '+SUPABASE_KEY
+   }
+  });
+  if(!response.ok)throw new Error(await response.text());
+  const rows=await response.json();
+  busySlots=rows.map(x=>String(x.booking_time).slice(0,5));
+  el('availability').textContent='Календарът е актуализиран.';
+ }catch(error){
+  console.error(error);
+  busySlots=[];
+  el('availability').textContent='Не успяхме да заредим заетите часове. Опитай отново.';
+ }
+ drawTimes();
+}
 
 function drawCalendar(){
  el('month').textContent=months[current.getMonth()]+' '+current.getFullYear();
-
  const first=new Date(current.getFullYear(),current.getMonth(),1);
  const offset=(first.getDay()+6)%7;
  const total=new Date(current.getFullYear(),current.getMonth()+1,0).getDate();
-
- const today=new Date();
- today.setHours(0,0,0,0);
-
  const grid=el('calendar');
  grid.innerHTML='';
-
- for(let i=0;i<offset;i++){
-  grid.append(document.createElement('div'));
- }
-
+ for(let i=0;i<offset;i++)grid.append(document.createElement('div'));
  for(let n=1;n<=total;n++){
   const d=new Date(current.getFullYear(),current.getMonth(),n);
   const b=document.createElement('button');
+  b.type='button';
   b.className='day';
   b.textContent=n;
-
-  if(d<today||d.getDay()===0)b.disabled=true;
-  if(dateKey(d)===dateKey(today))b.classList.add('today');
+  if(dateKey(d)<todayKey()||d.getDay()===0)b.disabled=true;
+  if(dateKey(d)===todayKey())b.classList.add('today');
   if(selectedDate&&dateKey(d)===dateKey(selectedDate))b.classList.add('selected');
-
   b.onclick=()=>{
    selectedDate=d;
    selectedTime=null;
+   busySlots=[];
    drawCalendar();
    drawTimes();
+   loadBusy();
   };
   grid.append(b);
  }
@@ -229,81 +250,121 @@ function drawTimes(){
  const box=el('times');
  box.innerHTML='';
  el('continue').disabled=true;
-
  if(!selectedDate){
   el('dateTitle').textContent='ИЗБЕРИ ДАТА';
   return;
  }
-
  el('dateTitle').textContent=selectedDate.toLocaleDateString('bg-BG',{
   weekday:'long',day:'numeric',month:'long'
  });
-
  slots.forEach(t=>{
   const b=document.createElement('button');
+  b.type='button';
   b.className='time';
-  b.textContent=t+' · Свободен';
-
-  b.onclick=()=>{
-   selectedTime=t;
-   document.querySelectorAll('.time').forEach(x=>x.classList.remove('selected'));
-   b.classList.add('selected');
-   el('continue').disabled=false;
-  };
-
+  const occupied=busySlots.includes(t);
+  const pastToday=dateKey(selectedDate)===todayKey() &&
+    (()=>{const [h,m]=t.split(':').map(Number);const now=new Date();return h*60+m<=now.getHours()*60+now.getMinutes();})();
+  if(occupied||pastToday){
+   b.classList.add('busy');
+   b.disabled=true;
+   b.textContent=t+' · Зает';
+  }else{
+   b.textContent=t+' · Свободен';
+   b.onclick=()=>{
+    selectedTime=t;
+    document.querySelectorAll('.time').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected');
+    el('continue').disabled=false;
+   };
+  }
   box.append(b);
  });
 }
 
 function step(n){
- ['p1','p2','p3'].forEach((id,i)=>{
-  el(id).classList.toggle('hidden',i!==n-1);
- });
+ ['p1','p2','p3'].forEach((id,i)=>el(id).classList.toggle('hidden',i!==n-1));
 }
 
 el('prev').onclick=()=>{
  current.setMonth(current.getMonth()-1);
- selectedDate=null;selectedTime=null;
+ selectedDate=null;selectedTime=null;busySlots=[];
  drawCalendar();drawTimes();
 };
-
 el('next').onclick=()=>{
  current.setMonth(current.getMonth()+1);
- selectedDate=null;selectedTime=null;
+ selectedDate=null;selectedTime=null;busySlots=[];
  drawCalendar();drawTimes();
 };
-
 el('continue').onclick=()=>{
  if(!selectedDate||!selectedTime)return;
  el('summary').textContent='Дата: '+selectedDate.toLocaleDateString('bg-BG')+' · Час: '+selectedTime;
  step(2);
 };
-
 el('back').onclick=()=>step(1);
 
-el('send').onclick=()=>{
+el('send').onclick=async()=>{
+ if(loading)return;
  const name=el('name').value.trim();
  const phone=el('phone').value.trim();
  const service=el('service').value;
-
  if(!name||!phone||!service){
   alert('Попълни име, телефон и услуга.');
   return;
  }
-
- const msg=`Здравейте! Искам да запазя час в NEW STYLE E&D.
-Име: ${name}
-Телефон: ${phone}
-Услуга: ${service}
-Дата: ${selectedDate.toLocaleDateString('bg-BG')}
-Час: ${selectedTime}`;
-
- step(3);
- window.open('https://wa.me/359876559565?text='+encodeURIComponent(msg),'_blank');
+ if(!selectedDate||!selectedTime){
+  alert('Избери дата и час.');
+  step(1);
+  return;
+ }
+ if(!/^[+0-9()\-\s]{6,30}$/.test(phone)){
+  alert('Провери телефонния номер.');
+  return;
+ }
+ loading=true;
+ el('send').disabled=true;
+ el('send').textContent='ЗАПИСВАНЕ...';
+ try{
+  const response=await fetch(api('bookings'),{
+   method:'POST',
+   headers:{
+    apikey:SUPABASE_KEY,
+    Authorization:'Bearer '+SUPABASE_KEY,
+    'Content-Type':'application/json',
+    Prefer:'return=minimal'
+   },
+   body:JSON.stringify({
+    customer_name:name,
+    phone:phone,
+    service:service,
+    booking_date:dateKey(selectedDate),
+    booking_time:selectedTime
+   })
+  });
+  if(response.status===409){
+   alert('Този час току-що беше зает. Избери друг час.');
+   step(1);
+   await loadBusy();
+   return;
+  }
+  if(!response.ok){
+   const details=await response.text();
+   console.error(details);
+   throw new Error(details);
+  }
+  step(3);
+ }catch(error){
+  console.error(error);
+  alert('Не успяхме да запазим часа. Провери интернет връзката и опитай отново.');
+ }finally{
+  loading=false;
+  el('send').disabled=false;
+  el('send').textContent='ЗАПАЗИ ЧАС';
+ }
 };
 
 drawCalendar();
 drawTimes();
+el('availability').textContent='Избери дата, за да провериш свободните часове.';
 </script>
 </body>
 </html>
