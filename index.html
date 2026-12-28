@@ -1,109 +1,309 @@
-
 <!DOCTYPE html>
 <html lang="bg">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEW STYLE E&D | Barber Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEW STYLE E&D</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:#f5f1e8;font-family:Arial,sans-serif}
-header{padding:24px 18px;text-align:center;border-bottom:1px solid #b99a50}
-.logo{font-size:30px;font-weight:900;letter-spacing:4px;color:#d4b46a}
+:root{--gold:#c9a45c;--light:#e8d39e}
+header{padding:18px;text-align:center;border-bottom:1px solid #554522;background:#090909}
+.logo{font-size:25px;font-weight:900;letter-spacing:3px;color:var(--gold)}
 .logo span{color:white}
-nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;padding:18px}
-a{color:#d4b46a;text-decoration:none}
-.hero{text-align:center;padding:90px 20px 75px;background:linear-gradient(#0009,#000b),radial-gradient(ellipse at center,#42351c,#090909 70%)}
-.hero h1{font-size:42px;letter-spacing:3px;margin:10px 0}
-.hero p{color:#c9c2b4;line-height:1.7}
-.btn{display:inline-block;background:#c6a45b;color:#090909;padding:14px 25px;margin-top:18px;font-weight:bold;border:0;cursor:pointer}
-section{padding:55px 20px;max-width:900px;margin:auto}
-h2{text-align:center;color:#d4b46a;letter-spacing:2px;margin-bottom:30px}
-.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
-.service{border:1px solid #66532d;padding:25px;text-align:center;background:#111}
-.service h3{color:#d4b46a}
-form{max-width:500px;margin:auto;display:grid;gap:13px}
-input,select{width:100%;padding:15px;background:#171717;color:white;border:1px solid #766039;border-radius:2px}
-button{font-size:15px}
-.note{text-align:center;color:#aaa;font-size:13px;line-height:1.6}
-footer{text-align:center;padding:30px;border-top:1px solid #66532d;color:#aaa}
+nav{display:flex;justify-content:center;gap:18px;margin-top:15px;flex-wrap:wrap}
+a{color:var(--light);text-decoration:none}
+nav a{font-size:12px}
+.hero{text-align:center;padding:85px 15px;background:radial-gradient(ellipse,#3a2c17,#090909 75%)}
+.hero h1{font-size:clamp(35px,8vw,65px);letter-spacing:4px}
+.hero p{color:#bbb;line-height:1.8}
+.btn{background:linear-gradient(135deg,#e7ce8c,#b18a45);color:#090909;border:0;padding:15px 24px;font-weight:bold;cursor:pointer;display:inline-block}
+section{max-width:950px;margin:auto;padding:60px 16px}
+h2{text-align:center;color:var(--light);letter-spacing:3px}
+.services{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.service{padding:24px 12px;text-align:center;border:1px solid #554522;background:#151515}
+.service h3{color:var(--light);font-size:14px}
+.service p{color:#aaa;font-size:13px}
+.booking{max-width:700px;margin:auto;padding:20px;border:1px solid #554522;background:#141414}
+.monthbar{display:flex;justify-content:space-between;align-items:center;margin:25px 0 15px}
+.monthbar strong{color:var(--light);font-size:18px}
+.monthbar button{background:#191919;color:var(--gold);border:1px solid #554522;width:42px;height:40px;font-size:24px}
+.week,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.week div{text-align:center;color:#aaa;font-size:12px;padding:8px 0}
+.day{height:52px;background:#1b1b1b;border:1px solid #393127;color:white;cursor:pointer;font-size:14px}
+.day:disabled{opacity:.2;cursor:default}
+.day.selected{background:var(--gold);color:#090909;font-weight:bold}
+.day.today{border:1px solid var(--gold)}
+.legend{display:flex;gap:15px;flex-wrap:wrap;margin:20px 0;color:#bbb;font-size:12px}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.green{background:#45a66a}.red{background:#b94a4a}.gold{background:var(--gold)}
+.selected-date{border-top:1px solid #554522;margin-top:22px;padding-top:18px}
+.selected-date h3{color:var(--light);font-size:15px}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.time{padding:13px 3px;background:#153522;border:1px solid #38734d;color:#e5f4e9;cursor:pointer}
+.time.busy{background:#351b1b;border-color:#713b3b;color:#c58d8d;cursor:not-allowed;text-decoration:line-through}
+.time.selected{background:var(--gold);color:#090909}
+.field{margin:17px 0}
+.field label{display:block;color:var(--light);font-size:12px;margin-bottom:8px}
+input,select{width:100%;padding:14px;background:#090909;color:white;border:1px solid #554522}
+.actions{display:flex;gap:10px;margin-top:22px}
+.actions button{flex:1}
+.secondary{background:none;color:var(--light);border:1px solid #554522;padding:14px}
+.notice{text-align:center;color:#999;font-size:12px;line-height:1.6;margin-top:18px}
+.hidden{display:none}
+.contact{text-align:center;line-height:2}
+footer{text-align:center;padding:25px;color:#888;border-top:1px solid #554522}
+@media(max-width:500px){
+.day{height:44px;font-size:12px}
+.week,.calendar{gap:3px}
+.times{gap:6px}
+.time{font-size:12px}
+}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">NEW STYLE <span>E&D</span></div>
-<p style="color:#c6a45b;letter-spacing:3px">BARBER STUDIO</p>
-</header>
 <nav>
 <a href="#home">НАЧАЛО</a>
 <a href="#services">УСЛУГИ</a>
-<a href="#booking">РЕЗЕРВАЦИЯ</a>
+<a href="#booking">ЗАПАЗИ ЧАС</a>
 <a href="#contact">КОНТАКТИ</a>
 </nav>
+</header>
+
 <div class="hero" id="home">
-<p style="letter-spacing:4px;color:#d4b46a">WELCOME TO</p>
+<p>BARBER STUDIO · IHTIMAN</p>
 <h1>NEW STYLE E&D</h1>
 <p>Стилът е начин на живот.<br>Прецизност. Качество. Индивидуалност.</p>
-<a class="btn" href="#booking">ЗАПАЗИ ЧАС</a>
+<a class="btn" href="#booking">ЗАПАЗИ СВОЯ ЧАС</a>
 </div>
+
 <section id="services">
 <h2>НАШИТЕ УСЛУГИ</h2>
 <div class="services">
 <div class="service"><h3>МЪЖКО ПОДСТРИГВАНЕ</h3><p>Прецизна визия и перфектен завършек.</p></div>
-<div class="service"><h3>БРАДА</h3><p>Оформяне и поддържане на брадата.</p></div>
-<div class="service"><h3>КОСА И БРАДА</h3><p>Цялостна визия и индивидуален стил.</p></div>
+<div class="service"><h3>ОФОРМЯНЕ НА БРАДА</h3><p>Стил и внимание към детайла.</p></div>
+<div class="service"><h3>КОСА И БРАДА</h3><p>Цялостна визия.</p></div>
 <div class="service"><h3>ДЕТСКО ПОДСТРИГВАНЕ</h3><p>Внимание към всеки малък клиент.</p></div>
 </div>
 </section>
+
 <section id="booking">
-<h2>ЗАПАЗИ СВОЯ ЧАС</h2>
-<form id="bookingForm">
-<input id="name" placeholder="Твоето име" required>
-<input id="phone" type="tel" placeholder="Телефон" required>
-<select id="service" required>
+<h2>ОНЛАЙН ЗАПИСВАНЕ</h2>
+<div class="booking">
+
+<div id="p1">
+<p class="notice">Избери дата, след което ще видиш всички часове.</p>
+
+<div class="monthbar">
+<button id="prev">‹</button>
+<strong id="month"></strong>
+<button id="next">›</button>
+</div>
+
+<div class="week">
+<div>ПН</div><div>ВТ</div><div>СР</div>
+<div>ЧТ</div><div>ПТ</div><div>СБ</div><div>НД</div>
+</div>
+
+<div class="calendar" id="calendar"></div>
+
+<div class="legend">
+<span><i class="key green"></i>Свободен</span>
+<span><i class="key red"></i>Зает</span>
+<span><i class="key gold"></i>Избран</span>
+</div>
+
+<div class="selected-date">
+<h3 id="dateTitle">ИЗБЕРИ ДАТА</h3>
+<div class="times" id="times"></div>
+</div>
+
+<div class="actions">
+<button class="btn" id="continue" disabled>ПРОДЪЛЖИ</button>
+</div>
+
+<p class="notice">Понеделник–събота: 10:00–18:30<br>
+Почивка: 14:00–15:00<br>Неделя: почивен ден</p>
+</div>
+
+<div id="p2" class="hidden">
+<div class="field">
+<label>ИМЕ И ФАМИЛИЯ</label>
+<input id="name" placeholder="Твоето име">
+</div>
+<div class="field">
+<label>ТЕЛЕФОН</label>
+<input id="phone" type="tel" placeholder="08XXXXXXXX">
+</div>
+<div class="field">
+<label>УСЛУГА</label>
+<select id="service">
 <option value="">Избери услуга</option>
 <option>Мъжко подстригване</option>
 <option>Оформяне на брада</option>
 <option>Коса и брада</option>
 <option>Детско подстригване</option>
 </select>
-<input id="date" type="date" required>
-<select id="time" required>
-<option value="">Избери час</option>
-<option>10:00</option><option>10:30</option>
-<option>11:00</option><option>11:30</option>
-<option>12:00</option><option>12:30</option>
-<option>13:00</option><option>13:30</option>
-<option>15:00</option><option>15:30</option>
-<option>16:00</option><option>16:30</option>
-<option>17:00</option><option>17:30</option>
-<option>18:00</option>
-</select>
-<button class="btn" type="submit">ИЗПРАТИ ЗАЯВКА</button>
-</form>
-<p class="note">Заявката ще бъде изпратена през WhatsApp. Часът се потвърждава лично.</p>
+</div>
+<p id="summary" class="notice"></p>
+<div class="actions">
+<button class="secondary" id="back">НАЗАД</button>
+<button class="btn" id="send">ИЗПРАТИ ЗАЯВКА</button>
+</div>
+</div>
+
+<div id="p3" class="hidden">
+<h3 style="text-align:center;color:#e8d39e">ЗАЯВКАТА Е ИЗПРАТЕНА</h3>
+<p class="notice">Ще получиш потвърждение след личен отговор.</p>
+</div>
+
+</div>
 </section>
-<section>
-<h2>NEW STYLE E&D</h2>
-<p class="note">Твоята визия. Нашият почерк.<br>Благодарим ти за доверието!</p>
-</section>
+
 <section id="contact">
 <h2>КОНТАКТИ</h2>
-<p style="text-align:center;line-height:2">
+<div class="contact">
 <strong>Собственик:</strong> Elen Danchov<br>
 <strong>Телефон:</strong> <a href="tel:0876559565">0876559565</a><br>
-<strong>Адрес:</strong> гр. Ихтиман, ул. Софрони Врачански 75
-</p>
-<p style="text-align:center"><a class="btn" href="https://wa.me/359876559565">СВЪРЖИ СЕ С НАС</a></p>
+<strong>Адрес:</strong> гр. Ихтиман, ул. Софрони Врачански 75<br>
+<a class="btn" href="https://wa.me/359876559565">СВЪРЖИ СЕ С НАС</a>
+</div>
 </section>
-<footer>© 2026 NEW STYLE E&D · BARBER STUDIO</footer>
+
+<footer>© 2026 NEW STYLE E&D</footer>
+
 <script>
-document.getElementById('date').min=new Date().toISOString().split('T')[0];
-document.getElementById('bookingForm').addEventListener('submit',function(e){
-e.preventDefault();
-const msg='Здравейте! Искам да запазя час в NEW STYLE E&D.%0AИме: '+encodeURIComponent(document.getElementById('name').value)+'%0AТелефон: '+encodeURIComponent(document.getElementById('phone').value)+'%0AУслуга: '+encodeURIComponent(document.getElementById('service').value)+'%0AДата: '+encodeURIComponent(document.getElementById('date').value)+'%0AЧас: '+encodeURIComponent(document.getElementById('time').value);
-window.location.href='https://wa.me/359876559565?text='+msg;
-});
+const months=['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември'];
+
+const slots=['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00'];
+
+let current=new Date();
+current.setDate(1);
+let selectedDate=null;
+let selectedTime=null;
+
+const el=id=>document.getElementById(id);
+const dateKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+
+function drawCalendar(){
+ el('month').textContent=months[current.getMonth()]+' '+current.getFullYear();
+
+ const first=new Date(current.getFullYear(),current.getMonth(),1);
+ const offset=(first.getDay()+6)%7;
+ const total=new Date(current.getFullYear(),current.getMonth()+1,0).getDate();
+
+ const today=new Date();
+ today.setHours(0,0,0,0);
+
+ const grid=el('calendar');
+ grid.innerHTML='';
+
+ for(let i=0;i<offset;i++){
+  grid.append(document.createElement('div'));
+ }
+
+ for(let n=1;n<=total;n++){
+  const d=new Date(current.getFullYear(),current.getMonth(),n);
+  const b=document.createElement('button');
+  b.className='day';
+  b.textContent=n;
+
+  if(d<today||d.getDay()===0)b.disabled=true;
+  if(dateKey(d)===dateKey(today))b.classList.add('today');
+  if(selectedDate&&dateKey(d)===dateKey(selectedDate))b.classList.add('selected');
+
+  b.onclick=()=>{
+   selectedDate=d;
+   selectedTime=null;
+   drawCalendar();
+   drawTimes();
+  };
+  grid.append(b);
+ }
+}
+
+function drawTimes(){
+ const box=el('times');
+ box.innerHTML='';
+ el('continue').disabled=true;
+
+ if(!selectedDate){
+  el('dateTitle').textContent='ИЗБЕРИ ДАТА';
+  return;
+ }
+
+ el('dateTitle').textContent=selectedDate.toLocaleDateString('bg-BG',{
+  weekday:'long',day:'numeric',month:'long'
+ });
+
+ slots.forEach(t=>{
+  const b=document.createElement('button');
+  b.className='time';
+  b.textContent=t+' · Свободен';
+
+  b.onclick=()=>{
+   selectedTime=t;
+   document.querySelectorAll('.time').forEach(x=>x.classList.remove('selected'));
+   b.classList.add('selected');
+   el('continue').disabled=false;
+  };
+
+  box.append(b);
+ });
+}
+
+function step(n){
+ ['p1','p2','p3'].forEach((id,i)=>{
+  el(id).classList.toggle('hidden',i!==n-1);
+ });
+}
+
+el('prev').onclick=()=>{
+ current.setMonth(current.getMonth()-1);
+ selectedDate=null;selectedTime=null;
+ drawCalendar();drawTimes();
+};
+
+el('next').onclick=()=>{
+ current.setMonth(current.getMonth()+1);
+ selectedDate=null;selectedTime=null;
+ drawCalendar();drawTimes();
+};
+
+el('continue').onclick=()=>{
+ if(!selectedDate||!selectedTime)return;
+ el('summary').textContent='Дата: '+selectedDate.toLocaleDateString('bg-BG')+' · Час: '+selectedTime;
+ step(2);
+};
+
+el('back').onclick=()=>step(1);
+
+el('send').onclick=()=>{
+ const name=el('name').value.trim();
+ const phone=el('phone').value.trim();
+ const service=el('service').value;
+
+ if(!name||!phone||!service){
+  alert('Попълни име, телефон и услуга.');
+  return;
+ }
+
+ const msg=`Здравейте! Искам да запазя час в NEW STYLE E&D.
+Име: ${name}
+Телефон: ${phone}
+Услуга: ${service}
+Дата: ${selectedDate.toLocaleDateString('bg-BG')}
+Час: ${selectedTime}`;
+
+ step(3);
+ window.open('https://wa.me/359876559565?text='+encodeURIComponent(msg),'_blank');
+};
+
+drawCalendar();
+drawTimes();
 </script>
 </body>
 </html>
