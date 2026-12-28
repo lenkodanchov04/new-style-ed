@@ -366,5 +366,218 @@ drawCalendar();
 drawTimes();
 el('availability').textContent='Избери дата, за да провериш свободните часове.';
 </script>
+ <!-- ADMIN PANEL -->
+<div style="text-align:center;padding:15px">
+  <a href="#admin-panel" style="font-size:11px;color:#777;letter-spacing:2px">
+    АДМИНИСТРАТОР
+  </a>
+</div>
+
+<section id="admin-panel" style="display:none">
+  <h2>АДМИНИСТРАТОРСКИ ПАНЕЛ</h2>
+
+  <div class="booking">
+    <div id="adminLogin">
+      <h3 style="text-align:center;color:#e8d39e">ВХОД ЗА АДМИНИСТРАТОР</h3>
+
+      <div class="field">
+        <label>ИМЕЙЛ</label>
+        <input id="adminEmail" type="email" placeholder="Твоят имейл">
+      </div>
+
+      <div class="field">
+        <label>ПАРОЛА</label>
+        <input id="adminPassword" type="password" placeholder="Твоята парола">
+      </div>
+
+      <button class="btn" id="adminLoginBtn" style="width:100%">
+        ВХОД
+      </button>
+      <p class="notice" id="adminMessage"></p>
+    </div>
+
+    <div id="adminBookings" class="hidden">
+      <h3 style="text-align:center;color:#e8d39e">ВСИЧКИ РЕЗЕРВАЦИИ</h3>
+      <button class="secondary" id="refreshBookings" style="width:100%">
+        ОБНОВИ
+      </button>
+      <div id="bookingList" style="margin-top:20px"></div>
+      <button class="secondary" id="adminLogout" style="width:100%;margin-top:20px">
+        ИЗХОД
+      </button>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(function(){
+  const adminClient = window.supabase.createClient(
+    'https://svuxcjypfaalqctguewu.supabase.co',
+    'sb_publishable_cHd9147XRGc27eTy_anORQ_2vtdzctb'
+  );
+
+  const ADMIN_UID = '4c1e0ec8-5bed-4a70-8640-727a658ed630';
+
+  const get = id => document.getElementById(id);
+
+  function showAdmin(){
+    get('admin-panel').style.display =
+      location.hash === '#admin-panel' ? 'block' : 'none';
+  }
+
+  window.addEventListener('hashchange', showAdmin);
+  showAdmin();
+
+  async function checkAdmin(){
+    const {data:{session}} = await adminClient.auth.getSession();
+
+    if(session && session.user.id === ADMIN_UID){
+      get('adminLogin').classList.add('hidden');
+      get('adminBookings').classList.remove('hidden');
+      await loadBookings();
+    }else{
+      get('adminLogin').classList.remove('hidden');
+      get('adminBookings').classList.add('hidden');
+    }
+  }
+
+  get('adminLoginBtn').onclick = async function(){
+    const email = get('adminEmail').value.trim();
+    const password = get('adminPassword').value;
+
+    if(!email || !password){
+      get('adminMessage').textContent = 'Въведи имейл и парола.';
+      return;
+    }
+
+    this.disabled = true;
+    get('adminMessage').textContent = 'Влизане...';
+
+    const {data,error} = await adminClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    this.disabled = false;
+
+    if(error){
+      get('adminMessage').textContent = 'Грешен имейл или парола.';
+      return;
+    }
+
+    if(data.user.id !== ADMIN_UID){
+      await adminClient.auth.signOut();
+      get('adminMessage').textContent = 'Нямаш администраторски достъп.';
+      return;
+    }
+
+    get('adminMessage').textContent = '';
+    await checkAdmin();
+  };
+
+  async function loadBookings(){
+    const list = get('bookingList');
+    list.innerHTML = '<p class="notice">Зареждане...</p>';
+
+    const {data,error} = await adminClient
+      .from('bookings')
+      .select('id,customer_name,phone,service,booking_date,booking_time,status')
+      .order('booking_date',{ascending:true})
+      .order('booking_time',{ascending:true});
+
+    if(error){
+      list.textContent = 'Грешка при зареждане: ' + error.message;
+      return;
+    }
+
+    list.innerHTML = '';
+
+    if(!data.length){
+      list.textContent = 'Няма резервации.';
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement('div');
+      card.style.cssText =
+        'border:1px solid #554522;padding:15px;margin:12px 0;background:#090909';
+
+      const info = document.createElement('div');
+      info.style.cssText = 'line-height:1.9;font-size:13px';
+
+      const statusText = {
+        pending:'ЧАКА ПОТВЪРЖДЕНИЕ',
+        confirmed:'ПОТВЪРДЕН',
+        cancelled:'ОТМЕНЕН'
+      }[item.status] || item.status;
+
+      info.textContent =
+        item.customer_name + ' | ' + item.phone +
+        ' | ' + item.service +
+        ' | ' + item.booking_date +
+        ' | ' + String(item.booking_time).slice(0,5) +
+        ' | ' + statusText;
+
+      card.appendChild(info);
+
+      if(item.status !== 'cancelled'){
+        const actions = document.createElement('div');
+        actions.style.cssText =
+          'display:flex;gap:8px;margin-top:12px';
+
+        if(item.status !== 'confirmed'){
+          const confirm = document.createElement('button');
+          confirm.className = 'btn';
+          confirm.textContent = 'ПОТВЪРДИ';
+          confirm.style.flex = '1';
+          confirm.onclick = () => updateStatus(item.id,'confirmed');
+          actions.appendChild(confirm);
+        }
+
+        const cancel = document.createElement('button');
+        cancel.className = 'secondary';
+        cancel.textContent = 'ОТМЕНИ';
+        cancel.style.flex = '1';
+        cancel.onclick = () => updateStatus(item.id,'cancelled');
+        actions.appendChild(cancel);
+
+        card.appendChild(actions);
+      }
+
+      list.appendChild(card);
+    });
+  }
+
+  async function updateStatus(id,status){
+    const {error} = await adminClient
+      .from('bookings')
+      .update({status})
+      .eq('id',id);
+
+    if(error){
+      alert('Грешка: ' + error.message);
+      return;
+    }
+
+    await loadBookings();
+  }
+
+  get('refreshBookings').onclick = loadBookings;
+
+  get('adminLogout').onclick = async function(){
+    await adminClient.auth.signOut();
+    await checkAdmin();
+  };
+
+  adminClient.auth.onAuthStateChange(() => {
+    setTimeout(checkAdmin,100);
+  });
+
+  checkAdmin();
+})();
+</script>
+<!-- END ADMIN PANEL -->
 </body>
 </html>
